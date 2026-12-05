@@ -1,0 +1,13 @@
+{{- $album := where .Site.Menus.main "Identifier" "album" -}}
+{{- range where .Site.Menus.main "Identifier" "ne" "album" -}}
+    {{- if and (eq .Identifier "writings") $album -}}
+        <span class="menu-pair">
+            {{- partial "header/menu-link.html" (dict "page" $ "entry" .) -}}
+            {{- range $album -}}
+                {{- partial "header/menu-link.html" (dict "page" $ "entry" .) -}}
+            {{- end -}}
+        </span>
+    {{- else -}}
+        {{- partial "header/menu-link.html" (dict "page" $ "entry" .) -}}
+    {{- end -}}
+{{- end -}}

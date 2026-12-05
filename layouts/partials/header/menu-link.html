@@ -1,0 +1,10 @@
+{{- $entry := .entry -}}
+{{- $page := .page -}}
+{{- $url := $entry.URL | relLangURL -}}
+{{- with $entry.Page -}}
+    {{- $url = .RelPermalink -}}
+{{- end -}}
+{{- $current := or ($page.IsMenuCurrent "main" $entry) (eq $page.RelPermalink $url) -}}
+<a class="menu-item{{ if or $current ($page.HasMenuCurrent "main" $entry) }} active{{ end }}" href="{{ $url }}"{{ with $entry.Title }} title="{{ . }}"{{ end }}{{ if $current }} aria-current="page"{{ end }}{{ if (urls.Parse $url).Host }} rel="noopener noreferrer" target="_blank"{{ end }}>
+    {{- $entry.Pre | safeHTML }} {{ $entry.Name }} {{ $entry.Post | safeHTML -}}
+</a>

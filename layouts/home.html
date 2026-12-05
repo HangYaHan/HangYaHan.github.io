@@ -182,7 +182,14 @@
                 <div class="home-card-body home-nav-guide">
                     <div class="home-nav-grid">
                         <a class="home-nav-block" href="/about/"><i class="fa-regular fa-user" aria-hidden="true"></i><span>About / 关于</span></a>
-                        <a class="home-nav-block" href="/archive/"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Archive / 归档</span></a>
+                        <div class="home-nav-pair">
+                            {{ with .Site.GetPage "/writings" }}
+                            <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Writings / 文章</span></a>
+                            {{ end }}
+                            {{ with .Site.GetPage "/album" }}
+                            <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Album / 相册</span></a>
+                            {{ end }}
+                        </div>
                         <a class="home-nav-block" href="/curated/"><i class="fa-regular fa-star" aria-hidden="true"></i><span>Curated / 收藏</span></a>
                         <a class="home-nav-block" href="/utility/"><i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Utility / 工具</span></a>
                         <a class="home-nav-block" href="/research/"><i class="fa-solid fa-atom" aria-hidden="true"></i><span>Research / 研究</span></a>

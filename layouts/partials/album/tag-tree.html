@@ -1,0 +1,11 @@
+<ul class="album-tag-tree">
+    {{ range .nodes }}
+    {{ $path := delimit (append .label $.ancestors) " / " }}
+    <li>
+        <label><input type="checkbox" value="{{ $path }}"> {{ .label }}</label>
+        {{ with .children }}
+            {{ partial "album/tag-tree.html" (dict "nodes" . "ancestors" (split $path " / ")) }}
+        {{ end }}
+    </li>
+    {{ end }}
+</ul>

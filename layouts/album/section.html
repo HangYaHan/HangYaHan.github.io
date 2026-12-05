@@ -1,0 +1,90 @@
+{{ define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end }}
+
+{{ define "content" }}
+{{ $catalog := hugo.Data.album }}
+<div class="page album-page" id="album">
+    <h1>{{ .Title }}</h1>
+    <p>{{ .Description }}</p>
+
+    <div class="album-layout">
+        <aside class="album-filters" aria-label="相册筛选" hidden>
+            <label for="album-search">关键词</label>
+            <input id="album-search" type="search" placeholder="标题、说明或标签">
+            <div class="album-filter-heading">
+                <h2>标签</h2>
+                <button type="button" id="album-clear">清除筛选</button>
+            </div>
+            <p class="album-help">结果需匹配所有已选标签。上级标签包含下级条目。</p>
+            {{ range $catalog.dimensions }}
+            <details class="album-dimension" open>
+                <summary>{{ .label }}</summary>
+                {{ partial "album/tag-tree.html" (dict "nodes" .children "ancestors" (slice .label)) }}
+            </details>
+            {{ end }}
+        </aside>
+        <section class="album-results" aria-labelledby="album-results-title">
+            <h2 id="album-results-title">相册</h2>
+            <p id="album-count" aria-live="polite">{{ len $catalog.albums }} 个相册</p>
+            <p id="album-empty"{{ if $catalog.albums }} hidden{{ end }}>没有符合条件的相册。</p>
+            <noscript><p>启用 JavaScript 后可筛选相册并计算提取码。</p></noscript>
+            {{ range $catalog.albums }}
+            <article class="album-item">
+                <h3>{{ .title }}</h3>
+                <p class="album-description">{{ .description }}</p>
+                <ul class="album-tags" aria-label="相册标签">
+                    {{ range .tags }}<li>{{ . }}</li>{{ end }}
+                </ul>
+                <details class="album-access">
+                    <summary>访问相册</summary>
+                    <p><strong>共识问题</strong> {{ .question }}</p>
+                    <p><strong>答案格式示例</strong> <code>{{ .answer_example }}</code>{{ with .format }} <span>{{ . }}</span>{{ end }}</p>
+                    <p><a href="#album-calculator">前往提取码计算器</a></p>
+                    {{ with .share_url }}
+                    <p><a class="album-share" href="{{ . }}" target="_blank" rel="noopener noreferrer">打开网盘（新窗口）</a></p>
+                    {{ else }}
+                    <p class="album-help">网盘链接待添加。</p>
+                    {{ end }}
+                </details>
+            </article>
+            {{ end }}
+        </section>
+    </div>
+    <section class="album-calculator" id="album-calculator" aria-labelledby="album-calculator-title" tabindex="-1">
+        <h2 id="album-calculator-title">提取码计算器</h2>
+        <form class="album-hash" hidden>
+            <label>你的答案
+                <input class="album-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            </label>
+            <p class="album-help">按原样计算 SHA-256，空格和大小写都会影响结果。答案仅在浏览器内处理。</p>
+            <button type="submit">计算提取码</button>
+            <div class="album-hash-result" hidden>
+                <label>提取码（前四位）
+                    <input class="album-code" type="text" readonly size="4">
+                </label>
+                <button class="album-copy" type="button">复制提取码</button>
+                <p>完整 SHA-256 <code class="album-digest"></code></p>
+            </div>
+            <p class="album-hash-status" role="status"></p>
+        </form>
+        {{ with $catalog.access_note }}
+        <p class="album-note">{{ . }}</p>
+        {{ else }}
+        <p class="album-placeholder">访问说明文案待补充</p>
+        {{ end }}
+    </section>
+    <section class="album-support" aria-labelledby="album-support-title">
+        <h2 id="album-support-title">支持相册</h2>
+        {{ with $catalog.support.text }}
+        <p class="album-note">{{ . }}</p>
+        {{ else }}
+        <p class="album-placeholder">网盘年费文案待补充</p>
+        {{ end }}
+        {{ with $catalog.support.image }}
+        <img src="{{ . | relURL }}" loading="lazy" alt="支持相册的收款二维码">
+        {{ else }}
+        <div class="album-qr-placeholder album-placeholder">收款二维码待上传</div>
+        {{ end }}
+    </section>
+</div>
+<script src="{{ "js/album.js" | relURL }}" defer></script>
+{{ end }}

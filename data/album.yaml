@@ -1,0 +1,57 @@
+# 此文件中用于页面的数据会随静态网站公开。真实答案和提取码在网盘配置。
+dimensions:
+  - label: 地点
+    children:
+      - label: 武汉
+      - label: 杭州
+  - label: 主题
+    children:
+      - label: 动物
+      - label: 风光
+        children:
+          - label: 公园
+          - label: 家乡
+  - label: 人像
+    children:
+      - label: 家人
+        children:
+          - label: 示例人物甲
+      - label: 朋友
+      - label: 同学
+        children:
+          - label: 示例人物乙
+      - label: 合影
+  - label: 事件
+    children:
+      - label: 毕业
+      - label: 节日
+      - label: 聚会
+      - label: 旅行
+      - label: 其他
+      - label: 日常
+
+# 标签完整路径使用「 / 」分隔，每一段与标签树中的名称一致。
+# 正式条目可填写 HTTPS 网盘地址，格式示例请使用与真实答案无关的内容。
+albums:
+  - title: 示例 · 湖边合影
+    description: 一次同学聚会时在公园拍的合影。
+    tags: ["地点 / 武汉", "主题 / 风光 / 公园", "人像 / 同学 / 示例人物乙", "事件 / 聚会"]
+    question: 那天我们约好几点见面？
+    answer_example: "09:05"
+    format: 使用 24 小时制，两位小时、半角冒号、两位分钟。
+    share_url: ""
+  - title: 示例 · 春日散步
+    description: 家人在公园散步时拍下的照片。
+    tags: ["地点 / 杭州", "主题 / 风光 / 公园", "人像 / 家人 / 示例人物甲", "事件 / 日常"]
+    question: 那次散步是几月几日？
+    answer_example: "03-08"
+    format: 使用两位月份、半角连字符、两位日期。
+    share_url: ""
+
+# 填写后会显示在计算器旁。
+access_note: ""
+
+support:
+  # 将真实二维码图片放入 static/，此处填写相对于 static/ 的路径。
+  image: ""
+  text: ""

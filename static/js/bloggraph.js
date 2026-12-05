@@ -1,4 +1,4 @@
-/* Blog Graph — /archive/ 图谱
+/* Blog Graph — /writings/ 图谱
  * 数据: layouts/section/archive.html 注入的 <script type="application/json">#archive-graph-data script
  * 依赖: ECharts (defer 已保证先于本文件)
  * 样式/配色: CSS 变量 --g-* 与 --ui-*（见 _custom.scss），亮暗两套
