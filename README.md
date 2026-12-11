@@ -16,7 +16,7 @@ https://HangYaHan.github.io
 |------|------|
 | 首页 `/` | 侧栏简介 · Daily Pick（每日一歌一句）· Now · 导航入口 · 最近更新 |
 | Writings `/writings/` | ECharts 关系图谱 · 按半年折叠的时间归档（旧地址 `/archive/` 跳转至此） |
-| Album `/album/` | 相册标签检索 · 共识问题 · SHA-256 提取码计算 · 网盘分享入口 |
+| Album `/album/` | 相册标签检索 · 共识问题 · 浏览器本地解锁夸克分享 |
 | 收藏 `/curated/` | 音乐 · 足迹地图 · 语林（句子）· 影视 · 胶库（模型）· 书籍/博主/网站/网课 |
 | 工具 `/utility/` | 定投 / 房贷 / 期权 / 基金费率 / Die With Zero 计算器（纯前端） |
 | 关于 `/about/` | 关于我与本站 |

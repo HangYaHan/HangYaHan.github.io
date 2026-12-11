@@ -5,6 +5,7 @@
 <div class="page album-page" id="album">
     <h1>{{ .Title }}</h1>
     <p>{{ .Description }}</p>
+    {{ with $catalog.access_note }}<p class="album-note">{{ . }}</p>{{ end }}
 
     <div class="album-layout">
         <aside class="album-filters" aria-label="相册筛选" hidden>
@@ -26,11 +27,11 @@
             <h2 id="album-results-title">相册</h2>
             <p id="album-count" aria-live="polite">{{ len $catalog.albums }} 个相册</p>
             <p id="album-empty"{{ if $catalog.albums }} hidden{{ end }}>没有符合条件的相册。</p>
-            <noscript><p>启用 JavaScript 后可筛选相册并计算提取码。</p></noscript>
+            <noscript><p>启用 JavaScript 后可筛选并解锁相册。</p></noscript>
             {{ range $catalog.albums }}
             <article class="album-item">
                 <h3>{{ .title }}</h3>
-                <p class="album-description">{{ .description }}</p>
+                {{ with .description }}<p class="album-description">{{ . }}</p>{{ end }}
                 <ul class="album-tags" aria-label="相册标签">
                     {{ range .tags }}<li>{{ . }}</li>{{ end }}
                 </ul>
@@ -38,40 +39,25 @@
                     <summary>访问相册</summary>
                     <p><strong>共识问题</strong> {{ .question }}</p>
                     <p><strong>答案格式示例</strong> <code>{{ .answer_example }}</code>{{ with .format }} <span>{{ . }}</span>{{ end }}</p>
-                    <p><a href="#album-calculator">前往提取码计算器</a></p>
-                    {{ with .share_url }}
-                    <p><a class="album-share" href="{{ . }}" target="_blank" rel="noopener noreferrer">打开网盘（新窗口）</a></p>
-                    {{ else }}
-                    <p class="album-help">网盘链接待添加。</p>
+                    {{ with .encrypted_share }}
+                    <form class="album-unlock" data-encrypted-share="{{ . }}" hidden>
+                        <label>你的答案
+                            <input class="album-answer" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                        </label>
+                        <button type="submit">解锁相册</button>
+                        <div class="album-share-result" hidden>
+                            <a class="album-share" target="_blank" rel="noopener noreferrer">打开夸克网盘（新窗口）</a>
+                            <label>网盘提取码 <input class="album-code" type="text" readonly size="4"></label>
+                            <button class="album-copy" type="button">复制提取码</button>
+                        </div>
+                        <p class="album-unlock-status" role="status"></p>
+                    </form>
                     {{ end }}
                 </details>
             </article>
             {{ end }}
         </section>
     </div>
-    <section class="album-calculator" id="album-calculator" aria-labelledby="album-calculator-title" tabindex="-1">
-        <h2 id="album-calculator-title">提取码计算器</h2>
-        <form class="album-hash" hidden>
-            <label>你的答案
-                <input class="album-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-            </label>
-            <p class="album-help">按原样计算 SHA-256，空格和大小写都会影响结果。答案仅在浏览器内处理。</p>
-            <button type="submit">计算提取码</button>
-            <div class="album-hash-result" hidden>
-                <label>提取码（前四位）
-                    <input class="album-code" type="text" readonly size="4">
-                </label>
-                <button class="album-copy" type="button">复制提取码</button>
-                <p>完整 SHA-256 <code class="album-digest"></code></p>
-            </div>
-            <p class="album-hash-status" role="status"></p>
-        </form>
-        {{ with $catalog.access_note }}
-        <p class="album-note">{{ . }}</p>
-        {{ else }}
-        <p class="album-placeholder">访问说明文案待补充</p>
-        {{ end }}
-    </section>
     <section class="album-support" aria-labelledby="album-support-title">
         <h2 id="album-support-title">支持相册</h2>
         {{ with $catalog.support.text }}

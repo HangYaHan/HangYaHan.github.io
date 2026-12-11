@@ -8,7 +8,7 @@
     const albums = [...page.querySelectorAll(".album-item")].map(element => {
         const tags = [...element.querySelectorAll(".album-tags li")].map(tag => tag.textContent);
         const title = element.querySelector("h3").textContent;
-        const description = element.querySelector(".album-description").textContent;
+        const description = element.querySelector(".album-description")?.textContent ?? "";
         return { element, tags, text: [title, description, ...tags].join(" ").toLowerCase() };
     });
 
@@ -40,19 +40,43 @@
     filters.hidden = false;
     filterAlbums();
 
-    const form = page.querySelector(".album-hash");
+    for (const form of page.querySelectorAll(".album-unlock")) setupUnlock(form);
+})();
+
+async function decryptAlbumShare(encryptedShare, answer) {
+    const [version, encoded] = encryptedShare.split(".");
+    if (version !== "v1" || !encoded) throw new Error("Invalid album share format");
+
+    const payload = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    const password = await crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(answer), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", hash: "SHA-256", salt: payload.slice(0, 16), iterations: 600000 },
+        password, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plaintext = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: payload.slice(16, 28) }, key, payload.slice(28));
+    const share = JSON.parse(new TextDecoder().decode(plaintext));
+    const url = new URL(share.url);
+    if (url.origin !== "https://pan.quark.cn" || !url.pathname.startsWith("/s/") ||
+        typeof share.code !== "string" || !/^[a-zA-Z0-9]{4}$/.test(share.code)) {
+        throw new Error("Invalid album share");
+    }
+    return { url: url.href, code: share.code };
+}
+
+function setupUnlock(form) {
     const answer = form.querySelector(".album-answer");
-    const result = form.querySelector(".album-hash-result");
+    const result = form.querySelector(".album-share-result");
+    const link = form.querySelector(".album-share");
     const code = form.querySelector(".album-code");
-    const digest = form.querySelector(".album-digest");
-    const status = form.querySelector(".album-hash-status");
+    const status = form.querySelector(".album-unlock-status");
     let revision = 0;
 
     function resetResult() {
         revision++;
         result.hidden = true;
         code.value = "";
-        digest.textContent = "";
+        link.removeAttribute("href");
         status.textContent = "";
     }
 
@@ -62,21 +86,23 @@
         resetResult();
         const currentRevision = revision;
         if (!globalThis.crypto?.subtle) {
-            status.textContent = "请通过 HTTPS 或本机 localhost 打开页面后计算。";
+            status.textContent = "请通过 HTTPS 或本机 localhost 打开页面后解锁。";
             return;
         }
 
+        status.textContent = "正在解锁…";
         try {
-            const bytes = new TextEncoder().encode(answer.value);
-            const hash = await crypto.subtle.digest("SHA-256", bytes);
+            const share = await decryptAlbumShare(form.dataset.encryptedShare, answer.value.trim());
             if (revision !== currentRevision) return;
-            digest.textContent = Array.from(new Uint8Array(hash), byte =>
-                byte.toString(16).padStart(2, "0")).join("");
-            code.value = digest.textContent.slice(0, 4);
+            link.href = share.url;
+            code.value = share.code;
             result.hidden = false;
-            status.textContent = `提取码已生成：${code.value}`;
-        } catch {
-            if (revision === currentRevision) status.textContent = "计算失败，请重试。";
+            status.textContent = "相册已解锁。";
+        } catch (error) {
+            if (revision !== currentRevision) return;
+            status.textContent = error.name === "OperationError"
+                ? "答案不匹配，请按示例检查格式。"
+                : "相册暂时无法解锁。";
         }
     });
     form.querySelector(".album-copy").addEventListener("click", async () => {
@@ -92,4 +118,4 @@
         }
     });
     form.hidden = false;
-})();
+}
