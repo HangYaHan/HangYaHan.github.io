@@ -36,9 +36,7 @@ albums:
     format: 小写名字全拼
     encrypted_share: "v1.L+hWL+dxDaSbHnMrxkLnR0G05WCF2SoRBg25HYBmC+uWJdpwZfszCy43yca3GG5VSJNnsRtaZUzARLcQ/+Q5qcOD4g4JHd5za88BNwhj7sMzUdmKDWzn4DKBiwqLj59iiPc9ZuHVYg=="
 
-access_note: "这道题留给一起经历过的人。知道答案，就能在浏览器里解锁网盘分享。"
-
 support:
   # 将真实二维码图片放入 static/，此处填写相对于 static/ 的路径。
   image: "album/support-qr.jpg"
-  text: "如果你愿意，可以请我续一点网盘年费。"
+  text: "记录整理不易,乞讨支持一下网盘年费，非常感谢！"

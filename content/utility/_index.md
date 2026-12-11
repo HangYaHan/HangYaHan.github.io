@@ -4,8 +4,6 @@ date: 2025-07-25
 draft: false
 ---
 
-试试看你的财富观念是否和我一致吧！
-
 <div class="utility-grid">
 
 <a class="utility-card" href="/utility/dca/">
