@@ -90,13 +90,14 @@ timezone = "Asia/Shanghai"
     [params.header.title]
       logo = ""
       name = "涵舍"
-      pre = ""
+      pre = '<i class="fa-solid fa-house site-home-icon" aria-hidden="true"></i>'
       post = ""
       typeit = false
 
   # --- 底部 ---
   [params.footer]
     enable = true
+    custom = '<a href="/">返回首页</a>'
     hugo = false
     copyright = true
     author = true
