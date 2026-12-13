@@ -37,7 +37,7 @@ dimensions:
       - label: 大学同学
       - label: 家人
 
-access_note: "有些相册只列了名字，想留个记录，记得那天我也拍了照。如果是我们几个人的小场合，算上我不超过三个人，想看照片就私聊我，告诉我是哪一本。"
+access_note: "对于那些算上我不超过三个人的相册，并未设置成共享相册，想看照片可以私聊我。"
 
 # encrypted_share v1: PBKDF2-SHA-256 (600000 iterations), AES-256-GCM.
 # 在单个相册下设置 portfolio: true，即可把它加入作品集。
