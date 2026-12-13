@@ -54,12 +54,13 @@
     filters.hidden = false;
     filterAlbums();
 
-    for (const form of page.querySelectorAll(".album-unlock")) setupUnlock(form);
+    const unlockForm = page.querySelector("#album-group-unlock");
+    if (unlockForm) setupGroupUnlock(unlockForm, albums);
 })();
 
-async function decryptAlbumShare(encryptedShare, answer) {
+async function decryptAlbumGroup(encryptedShare, answer) {
     const [version, encoded] = encryptedShare.split(".");
-    if (version !== "v1" || !encoded) throw new Error("Invalid album share format");
+    if (version !== "v2" || !encoded) throw new Error("Invalid album group format");
 
     const payload = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
     const password = await crypto.subtle.importKey(
@@ -69,67 +70,100 @@ async function decryptAlbumShare(encryptedShare, answer) {
         password, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const plaintext = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: payload.slice(16, 28) }, key, payload.slice(28));
-    const share = JSON.parse(new TextDecoder().decode(plaintext));
-    const url = new URL(share.url);
-    if (url.origin !== "https://pan.quark.cn" || !url.pathname.startsWith("/s/") ||
-        typeof share.code !== "string" || !/^[a-zA-Z0-9]{4}$/.test(share.code)) {
-        throw new Error("Invalid album share");
-    }
-    return { url: url.href, code: share.code };
+    return JSON.parse(new TextDecoder().decode(plaintext)).map(share => {
+        const url = new URL(share.url);
+        if (typeof share.title !== "string" || url.origin !== "https://pan.quark.cn" ||
+            !url.pathname.startsWith("/s/") || typeof share.code !== "string" ||
+            !/^[a-zA-Z0-9]{4}$/.test(share.code)) {
+            throw new Error("Invalid album share");
+        }
+        return { title: share.title, url: url.href, code: share.code };
+    });
 }
 
-function setupUnlock(form) {
+function setupGroupUnlock(form, albums) {
+    const panel = form.closest(".album-access-panel");
+    const role = form.querySelector("#album-role");
+    const question = form.querySelector("#album-group-question");
+    const example = form.querySelector("#album-group-example");
     const answer = form.querySelector(".album-answer");
-    const result = form.querySelector(".album-share-result");
-    const link = form.querySelector(".album-share");
-    const code = form.querySelector(".album-code");
     const status = form.querySelector(".album-unlock-status");
+    const noAccess = panel.querySelector("#album-granted-empty");
+    const grantedRoles = new Map([...panel.querySelectorAll("[data-granted-role]")].map(item =>
+        [item.dataset.grantedRole, item]));
+    const cards = new Map();
     let revision = 0;
 
-    function resetResult() {
+    for (const { element } of albums) {
+        const result = element.querySelector(".album-share-result");
+        if (!result) continue;
+        const title = element.querySelector("h3").textContent;
+        const locked = element.querySelector(".album-access");
+        const link = result.querySelector(".album-share");
+        const code = result.querySelector(".album-code");
+        const copyStatus = result.querySelector(".album-unlock-status");
+        cards.set(title, { result, locked, link, code });
+        result.querySelector(".album-copy").addEventListener("click", async () => {
+            if (result.hidden) return;
+            const currentCode = code.value;
+            try {
+                await navigator.clipboard.writeText(currentCode);
+                if (!result.hidden && code.value === currentCode) copyStatus.textContent = "已复制提取码。";
+            } catch {
+                if (result.hidden || code.value !== currentCode) return;
+                code.focus();
+                code.select();
+                copyStatus.textContent = "已选中提取码，请手动复制。";
+            }
+        });
+    }
+
+    function showQuestion() {
+        const group = role.selectedOptions[0];
         revision++;
-        result.hidden = true;
-        code.value = "";
-        link.removeAttribute("href");
+        question.textContent = group.dataset.question;
+        example.textContent = group.dataset.example ? `小写拼音，不加空格。例如 ${group.dataset.example}。` : "小写拼音，不加空格。";
+        answer.value = "";
         status.textContent = "";
     }
 
-    answer.addEventListener("input", resetResult);
+    role.addEventListener("change", showQuestion);
+    answer.addEventListener("input", () => {
+        revision++;
+        status.textContent = "";
+    });
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        resetResult();
-        const currentRevision = revision;
+        const currentRevision = ++revision;
         if (!globalThis.crypto?.subtle) {
-            status.textContent = "请通过 HTTPS 或本机 localhost 打开页面后解锁。";
+            status.textContent = "请通过 HTTPS 或本机 localhost 打开页面后再解锁。";
             return;
         }
 
-        status.textContent = "正在解锁…";
+        status.textContent = "正在核对答案…";
         try {
-            const share = await decryptAlbumShare(form.dataset.encryptedShare, answer.value.trim());
+            const group = role.selectedOptions[0];
+            const shares = await decryptAlbumGroup(group.dataset.encrypted, answer.value.trim());
             if (revision !== currentRevision) return;
-            link.href = share.url;
-            code.value = share.code;
-            result.hidden = false;
-            status.textContent = "相册已解锁。";
+            if (shares.some(share => !cards.has(share.title))) throw new Error("Unknown album in group");
+            for (const share of shares) {
+                const { result, locked, link, code } = cards.get(share.title);
+                link.href = share.url;
+                code.value = share.code;
+                locked.hidden = true;
+                result.hidden = false;
+            }
+            answer.value = "";
+            grantedRoles.get(group.value).hidden = false;
+            noAccess.hidden = true;
+            status.textContent = "已获得权限。";
         } catch (error) {
             if (revision !== currentRevision) return;
             status.textContent = error.name === "OperationError"
-                ? "答案不匹配，请按示例检查格式。"
-                : "相册暂时无法解锁。";
+                ? "答案不对，请检查格式后再试。"
+                : "这组相册暂时无法解锁。";
         }
     });
-    form.querySelector(".album-copy").addEventListener("click", async () => {
-        const currentRevision = revision;
-        try {
-            await navigator.clipboard.writeText(code.value);
-            if (revision === currentRevision) status.textContent = "已复制提取码。";
-        } catch {
-            if (revision !== currentRevision) return;
-            code.focus();
-            code.select();
-            status.textContent = "提取码已选中，请手动复制。";
-        }
-    });
-    form.hidden = false;
+    showQuestion();
+    panel.hidden = false;
 }

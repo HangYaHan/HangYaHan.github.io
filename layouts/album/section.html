@@ -47,7 +47,9 @@
             <div class="album-result-list" role="region" aria-label="相册检索结果" tabindex="0">
                 <p id="album-empty"{{ if $catalog.albums }} hidden{{ end }}>没有符合条件的相册。</p>
                 <noscript><p>启用 JavaScript 后可筛选并解锁相册。</p></noscript>
-                {{ range $albums }}{{ partial "album/entry.html" (dict "album" . "tags" (index $catalogTags.byTitle .title)) }}{{ end }}
+                {{ range $albums }}
+                    {{ partial "album/entry.html" (dict "album" . "tags" (index $catalogTags.byTitle .title) "shared" (index $catalogTags.permissions .title)) }}
+                {{ end }}
             </div>
         </section>
     </div>
@@ -80,6 +82,7 @@
             </div>
         </div>
     </section>
+    {{ partial "album/group-unlock.html" $catalogTags }}
 </div>
 <script src="{{ "js/album.js" | relURL }}" defer></script>
 {{ end }}

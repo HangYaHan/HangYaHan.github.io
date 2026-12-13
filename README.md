@@ -21,6 +21,12 @@ https://HangYaHan.github.io
 | 工具 `/utility/` | 定投 / 房贷 / 期权 / 基金费率 / Die With Zero 计算器（纯前端） |
 | 关于 `/about/` | 关于我与本站 |
 
+### 相册访问权限
+
+- 在 `assets/album/catalog-tags.md` 的「权限」列给相册分组，多个权限用顿号分隔。留空则只展示目录。
+- 夸克链接和提取码保存在本地的 `local/album/sources.yaml`。每组答案保存在同目录的 `access-answers.json`，以权限名为键。两个文件都由 Git 忽略。
+- 修改权限、答案、链接或提取码后运行 `node scripts/build-album-access.cjs`，再运行 Hugo。提交网站时包含生成的 `data/album_access.json`。
+
 - 全站含**开往（Travellings）**随机穿梭入口（顶栏 🚇 / 移动端菜单）
 - 首次进入有**全屏欢迎页**（可点击/自动淡出）
 

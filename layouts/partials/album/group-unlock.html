@@ -1,0 +1,58 @@
+{{ $roles := hugo.Data.album_roles }}
+{{ $access := hugo.Data.album_access | default (dict) }}
+{{ range $group, $role := $roles }}
+    {{ $expected := slice }}
+    {{ range $title, $groups := $.permissions }}
+        {{ if in $groups $group }}{{ $expected = append $title $expected }}{{ end }}
+    {{ end }}
+    {{ $bundle := index $access $group | default (dict) }}
+    {{ $actual := $bundle.titles | default (slice) }}
+    {{ if or (not $bundle.encrypted) (ne (delimit (sort $expected) "\n") (delimit (sort $actual) "\n")) }}
+        {{ errorf "相册权限 %s 的加密清单需要更新，请运行 node scripts/build-album-access.cjs" $group }}
+    {{ end }}
+{{ end }}
+{{ range $group, $bundle := $access }}
+    {{ if not (isset $roles $group) }}{{ errorf "相册加密清单包含已移除的权限：%s" $group }}{{ end }}
+{{ end }}
+{{ if $access }}
+<section class="album-access-panel" aria-label="相册访问权限" hidden>
+    <form id="album-group-unlock" class="album-unlock" aria-labelledby="album-unlock-title" tabindex="-1">
+        <h2 id="album-unlock-title" lang="en">Gain Access</h2>
+        <div class="album-unlock-row">
+            <label for="album-role">选择关系</label>
+            <select id="album-role">
+                {{ range $group, $bundle := $access }}
+                {{ $role := index $roles $group }}
+                <option value="{{ $group }}" data-question="{{ $role.question }}" data-example="{{ $role.example }}" data-encrypted="{{ $bundle.encrypted }}"{{ if eq $group "高中同学" }} selected{{ end }}>{{ $group }}</option>
+                {{ end }}
+            </select>
+        </div>
+        <div class="album-question">
+            <p class="album-help">问题</p>
+            <p id="album-group-question"></p>
+        </div>
+        <p class="album-help"><strong>答案格式</strong> <span id="album-group-example"></span></p>
+        <div class="album-unlock-row">
+            <label for="album-group-answer">答案</label>
+            <input id="album-group-answer" class="album-answer" type="password" aria-describedby="album-group-question album-group-example" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+            <button type="submit">解锁</button>
+        </div>
+        <p class="album-unlock-status" role="status"></p>
+    </form>
+    <aside class="album-granted" aria-labelledby="album-granted-title">
+        <h2 id="album-granted-title">已获得的权限</h2>
+        <div aria-live="polite">
+            <p id="album-granted-empty">还没有获得权限。</p>
+            <ul>
+                {{ range $group, $bundle := $access }}
+                {{ $count := len $bundle.titles }}
+                <li data-granted-role="{{ $group }}" hidden>
+                    <span>{{ $group }}</span>
+                    <span class="album-help">{{ if eq $count 0 }}暂无共享相册{{ else }}{{ $count }} 本相册{{ end }}</span>
+                </li>
+                {{ end }}
+            </ul>
+        </div>
+    </aside>
+</section>
+{{ end }}
