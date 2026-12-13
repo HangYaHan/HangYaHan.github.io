@@ -4,29 +4,42 @@
     const search = page.querySelector("#album-search");
     const count = page.querySelector("#album-count");
     const empty = page.querySelector("#album-empty");
-    const checkboxes = [...filters.querySelectorAll('input[type="checkbox"]')];
+    const resultList = page.querySelector(".album-result-list");
+    const checkboxes = [...filters.querySelectorAll('.album-dimension input[type="checkbox"]')];
+    const years = [...filters.querySelectorAll(".album-years label")].map(label =>
+        ({ label, checkbox: label.querySelector("input") }));
     const albums = [...page.querySelectorAll(".album-item")].map(element => {
-        const tags = [...element.querySelectorAll(".album-tags li")].map(tag => tag.textContent);
+        const tags = [...element.querySelectorAll(".album-tags li")].map(tag => tag.dataset.tag);
         const title = element.querySelector("h3").textContent;
         const description = element.querySelector(".album-description")?.textContent ?? "";
-        return { element, tags, text: [title, description, ...tags].join(" ").toLowerCase() };
+        return { element, tags, year: element.dataset.year, text: [title, description, ...tags].join(" ").toLowerCase() };
     });
-
     function filterAlbums() {
         const keywords = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
         const selected = checkboxes.filter(box => box.checked).map(box => box.value);
+        const selectedYears = new Set(years.filter(({ checkbox }) => checkbox.checked)
+            .map(({ checkbox }) => checkbox.value));
+        const filtering = keywords.length > 0 || selected.length > 0;
+        const matchingYears = new Set();
         let matches = 0;
 
         for (const album of albums) {
             const matchesText = keywords.every(word => album.text.includes(word));
             const matchesTags = selected.every(path =>
                 album.tags.some(tag => tag === path || tag.startsWith(path + " / ")));
-            album.element.hidden = !(matchesText && matchesTags);
+            const matchesFilters = matchesText && matchesTags;
+            if (matchesFilters) matchingYears.add(album.year);
+            album.element.hidden = !(matchesFilters && (!selectedYears.size || selectedYears.has(album.year)));
             if (!album.element.hidden) matches++;
+        }
+
+        for (const { label, checkbox } of years) {
+            label.classList.toggle("has-matches", filtering && matchingYears.has(checkbox.value));
         }
 
         count.textContent = `${matches} 个相册`;
         empty.hidden = matches !== 0;
+        resultList.scrollTop = 0;
     }
 
     search.addEventListener("input", filterAlbums);
@@ -34,6 +47,7 @@
     page.querySelector("#album-clear").addEventListener("click", () => {
         search.value = "";
         for (const box of checkboxes) box.checked = false;
+        for (const { checkbox } of years) checkbox.checked = false;
         filterAlbums();
         search.focus();
     });

@@ -2,143 +2,202 @@
 dimensions:
   - label: 地点
     children:
-      - label: 武汉
-      - label: 杭州
-  - label: 主题
-    children:
-      - label: 动物
-      - label: 风光
-        children:
-          - label: 公园
-          - label: 家乡
-  - label: 人像
-    children:
-      - label: 家人
-      - label: 朋友
-      - label: 高中同学
-      - label: 合影
+      - label: 上海
+      - label: 北京
+      - label: 福州
+      - label: 西安
+      - label: 华山
+      - label: 山东
+      - label: 南京
+      - label: 黄山
+      - label: 宜昌
+      - label: 九寨沟
+      - label: 黄龙
+      - label: 昆明
+      - label: 大理
+      - label: 丽江
   - label: 事件
     children:
       - label: 毕业
-      - label: 节日
-      - label: 聚会
       - label: 旅行
-      - label: 其他
+      - label: 聚会
       - label: 日常
+      - label: 开学典礼
+      - label: 比赛
+      - label: 拍摄
+  - label: 分类
+    children:
+      - label: 共享相册
+      - label: 非共享相册
+      - label: 作品集
+  - label: 关系
+    children:
+      - label: 初中同学
+      - label: 高中同学
+      - label: 大学同学
+      - label: 家人
 
-# 标签完整路径使用「 / 」分隔，每一段与标签树中的名称一致。
-# encrypted_share v1 使用 PBKDF2-SHA-256（600000 次）和 AES-256-GCM。
+access_note: "有些相册只列了名字，想留个记录，记得那天我也拍了照。如果是我们几个人的小场合，算上我不超过三个人，想看照片就私聊我，告诉我是哪一本。"
+
+# encrypted_share v1: PBKDF2-SHA-256 (600000 iterations), AES-256-GCM.
+# 在单个相册下设置 portfolio: true，即可把它加入作品集。
 albums:
+  - title: "2026-11-21 华科秋景"
+    year: "2026"
+  - title: "2026-08-06 云南旅行-丽江"
+    year: "2026"
+  - title: "2026-08-04 云南旅行-大理"
+    year: "2026"
+  - title: "2026-08-02 云南旅行-昆明"
+    year: "2026"
+  - title: "2026-02-08 四川之行-黄龙"
+    year: "2026"
+  - title: "2026-02-08 四川之行-九寨沟"
+    year: "2026"
+  - title: "2026-02-06 宜昌旅行"
+    year: "2026"
+  - title: "2025-08-15 黄山旅行"
+    year: "2025"
+  - title: "2025-08-11 南京旅行"
+    year: "2025"
+  - title: "2025-06-13 毕业照拍摄"
+    year: "2025"
+  - title: "2025-03-21 华农春景"
+    year: "2025"
+  - title: "2025-03-15 华科春景"
+    year: "2025"
+  - title: "2024-11-27 华科秋景"
+    year: "2024"
   - title: "2023-08-13 山东旅行"
-    tags: ["事件 / 旅行"]
+    year: "2023"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.da7/QqLmxKMje9AD0D7vlQUUw2wPBnKukb6d39kynssCnJUHkCFVNHJegkm0vhGrgV32EgaMtRxkv8tHoNfgEh28tMQ+LUMdv4l3sIyfQKDKybELuMX6wDhL0fKTlniApWBH5rtvUQ=="
+  - title: "2023-07-21 集创赛"
+    year: "2023"
+  - title: "2023-05-01 奉贤海边"
+    year: "2023"
+  - title: "2023-03-04 顾村公园"
+    year: "2023"
   - title: "2022-10-05 高中毕业外滩男生小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2022"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.9JV+qZ3ANvpZG2ohoNCFz30t2E/+dP4I3HqF3lpePrNf5qUj4+VCVClZAF9rlQgzkBh+PhUcsIVMtvNxrog+9rLC4356orcCyaYshoC5fyOu2YQISEuCcgUAoKORCpCpL2hGJ/jrEQ=="
   - title: "2022-08-02 陕西旅行-西安"
-    tags: ["事件 / 旅行"]
+    year: "2022"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.0Pf09TAhMn/O/KEPTkhip7OK5yLsiEbZFct4qqbbWJmUf8D0/hOeiakZmmW8dqk85zFYkgcJXHLb3pUcB2UBBwT5NW+8LjtTJidt0DupZYbgTQ1u5bPRNO5JkW03Ct1YXBvBq1Xr2A=="
   - title: "2022-07-30 陕西旅行-华山"
-    tags: ["事件 / 旅行"]
+    year: "2022"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.qRPPTENCeYurFK3VML/qiibJxf2/laSDVaabkOU9kBWvjPjaX8w4hkwbLXF3HurOu5zQabSJajZYG6aKmoPEgFiA5xEfz3AVs9BTKVYNoILfjl6s58e9mwZg84UZGHheec8jNc95/A=="
+  - title: "2022-06-25 疫情之后"
+    year: "2022"
   - title: "2021-08-20 高中毕业松江全班小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2021"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.7NMj8HNo5dHgMEtEBKYSFwfuHjEkMiokXoyBiGbYdhsxTJZeBhLFsicsTN3pLW4qM2rmwqEoboAuIPtMo4f+eLezTNWQg+n88B1yLh4/oYmd4HEkwKzK3lp/H0Kubf5Lpwd9XZ7b5g=="
   - title: "2021-07-30 高中毕业福州615旅行"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 旅行"]
+    year: "2021"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.O8u/Fk1KcWI9sq7PhcEb0Jpx9RnxzQ9jYaMhe9/2odIvWSYQvYXRH9BiUijYvGDXLl7zO+OOinoKbFK5qnwh9CScOPEAT5auLdkgNOxrRp4/X6zY2Q+wwiz5dTlPzwFqj1JKl6BOSg=="
   - title: "2021-05-02 高中毕业七宝男生小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2021"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.YrkeqJFG8shBOfM7hoISzWYIbimUN9w1Bc3A+1/jBAfgeRp4iwENMNVhVJzo1cb6v5RRpWlxezjty1NuexS6mDVBwKsZb2OVd7nSGwE8Ug2HhEVMQiWS5EJ7Bxm4BH415jBsvR3aYQ=="
   - title: "2021-01-31 高中毕业思辨王别野615小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2021"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.BwOOtufe6YRflPYGlOatZXvv/NhQOrew+8KKgmLsf7tmRYjprkfgjsOi1Bm7AS0Nb6cvOnZer7S/wOwzIeBGw/nLr7Nj6O3IL1rCp5233+Zp96o5MeI4GHJssATSj+BTVDXkanlC7g=="
   - title: "2020-10-04 高中毕业萨莉亚小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.pwkLnKB8QkQpMuvbdZ4R8egJv6YSa+DP3mF07gv74ZOz8N1lekKEFmAGPYbe856ZME+2Ux8LEqqEtKLWTgiF7YDTjrHZlTdQbFRLcIhTUG497iR/BKuAllRbd905eA+k+F/L+qOEAg=="
+  - title: "2020-09-13 本科开学典礼"
+    year: "2020"
+  - title: "2020-09-09 米市渡公园"
+    year: "2020"
   - title: "2020-09-01 高中毕业谢师宴"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.cArAzA/wQXrSfs/O151047aiXfwCVjRFrS9e5DrkxqrH8s/1om+wKX0S/KZ/uF4lZX3HbARBs7pg/pj+OF2CFZ0szaLt3QGFakO6yaG+Ex5Ar/ufLmpjLV+K60M09pY63nDOkJZATw=="
+  - title: "2020-09-01 大一日常"
+    year: "2020"
   - title: "2020-08-08 高中毕业市中心615小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.tNrJlujdtVkgtEzoqhB9lnLuVymoYgJr0oWTHjnOGb7bvqjkjkUagZ8oBsFGMsCiK7iyxkDBoIUG9L05fwfzJNDUoxXX31dqyszsmX7+JeSyLbqrAp6BvOvJU/vkmo4GbOyGacMqFQ=="
   - title: "2020-07-18 高中毕业崇明615小聚"
-    tags: ["人像 / 高中同学","事件 / 毕业","事件 / 聚会"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.zd6rfCXx6Fi3sNXAG3kGV3+nYPvwTzkzryP8sQ4mxIpR54eRC+vLvYzKpY3T9XPHbsGDCdiRT7Z010tSy0mQKw8lm0UrMn4YD32UtN8zx3GKFAX8xXzcnCHkequwhFKKTFbUVL1M3Q=="
   - title: "2020-07-16 高三考后毕业照"
-    tags: ["人像 / 高中同学","事件 / 毕业"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1./t/tW2gwjpub8Jj5nuFx5liNukVPCeEiEZWzwwJ7T1qwuZqXk0QiePwH7fXMUoJkU1ljUXyVL2c2RTVr5dlLglyHxC1GTk24bn9ygblNvSA0uaBGyvG/5LBYW1fPuUqX/w7Ucr+xHw=="
   - title: "2020-06-09 高三考前毕业照"
-    tags: ["人像 / 高中同学","事件 / 毕业"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.3TOEj8+SBLzkNJivzi7377Gtki7apVbtSun5YHegx6H40WX24SVPUaQFeffvDDcOc78q4t1/xXxv5k9hD1ZjSB7dWsc3Dm1yx8Kjz6coQSqY1nR8qbX3b3Qrm3CXuBqLgljcp3WJfg=="
   - title: "2020-01-01 高三日常"
-    tags: ["人像 / 高中同学","事件 / 日常"]
+    year: "2020"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.eadrVhwMllQXMXpnJu0EnlHYFfbeVb7Rb8xPZXzxwMsBLAhkYYV4HJOKVz4FUexSeyloQa0+lPltKckHq34BDuLVa0crV08S8zZbtSndb9VhfIGvVKeO3LTjEAHVdVqZW5oqiIggsg=="
   - title: "2019-06-06 高二北京研学"
-    tags: ["人像 / 高中同学","事件 / 旅行"]
+    year: "2019"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1./gs1dz4BSH5D6bFKyni9tl5iTw3cr5/MLssBtJtAJ8RnMPlytK7xfJT2p1zww7BrP0sCo4a7SZdO/CLcTSd+e6semVH3rmC41aBid+CwbDbaZA9O+3IEOOVEm6/2evsKhDsOs0EfCg=="
   - title: "2019-01-20 高二滴水湖"
-    tags: ["人像 / 高中同学","事件 / 旅行"]
+    year: "2019"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.mmo1SfJCi+H+PtrPCzGlEBpc6N4vA+N2MSATm46OibnG/dXYTKfR6uyN+UnUlNvDIkxNST+2qnp3gNNwGU24JUxkO1NrQ6NBxjRE6SZzF0iTYU7gdXE9wgYnp4S0jpFovGSYsmrKoQ=="
   - title: "2019-01-01 高二日常"
-    tags: ["人像 / 高中同学","事件 / 日常"]
+    year: "2019"
     question: "班服上印刷的是哪三个字？"
     answer_example: "sangezi"
     format: "小写拼音，不加空格"
     encrypted_share: "v1.yiS5nqG2VFQUMFiKzuQMF0G77pLlzzbGfkln4nkDlZDVzWURX7fZREiJI8j68DSymKoitFLmwn8iXGAMFHFHJsW5HoIwrwbCMiUI200K/GbJfuf0gAgCWbI4fFftv3k2cflX9b4Bpw=="
 
 support:
+  quote: |-
+    No matter what camera you use, I sincerely recommend that you go out and explore this beautiful world.
+    Appreciate the sunrise and sunset that you haven't seen for a long time, the stars that are rarely visible in the city.
+    Press the shutter button, capture the stunning scenery that you see with your eyes, record anything that matters to you.
+    Only in this way can the camera's settings be given true meaning.
+    --Links
   # 将真实二维码图片放入 static/，此处填写相对于 static/ 的路径。
   image: "album/support-qr.jpg"
   text: "记录整理不易，都快给YaHan整出腱鞘炎了，乞讨支持一下网盘年费，非常感谢！"

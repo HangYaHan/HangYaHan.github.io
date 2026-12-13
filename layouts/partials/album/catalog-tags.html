@@ -1,0 +1,33 @@
+{{- $titles := apply . "index" "." "title" -}}
+{{- $columns := slice "地点" "事件" "关系" -}}
+{{- $table := resources.Get "album/catalog-tags.md" -}}
+{{- $rows := newScratch -}}
+{{- $rows.Set "byTitle" (dict) -}}
+{{- $rows.Set "options" (dict) -}}
+{{- range findRE `(?m)^\|[ \t]*[0-9]{4}-[0-9]{2}-[0-9]{2}[^\r\n]*` $table.Content -}}
+    {{- $cells := split (strings.TrimSpace .) "|" -}}
+    {{- if ne (len $cells) 6 -}}
+        {{- errorf "相册标签表每行需要四列：%s" . -}}
+    {{- else -}}
+        {{- $title := strings.TrimSpace (index $cells 1) -}}
+        {{- if not (in $titles $title) -}}
+            {{- errorf "相册标签表中找不到对应的相册：%s" $title -}}
+        {{- end -}}
+        {{- if isset ($rows.Get "byTitle") $title -}}
+            {{- errorf "相册标签表中有重复标题：%s" $title -}}
+        {{- end -}}
+        {{- $tags := slice -}}
+        {{- range $index, $group := $columns -}}
+            {{- $options := index ($rows.Get "options") $group | default (slice) -}}
+            {{- range split (index $cells (add $index 2)) "、" -}}
+                {{- with strings.TrimSpace . -}}
+                    {{- $tags = append (printf "%s / %s" $group .) $tags -}}
+                    {{- $options = append . $options -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $rows.SetInMap "options" $group (uniq $options) -}}
+        {{- end -}}
+        {{- $rows.SetInMap "byTitle" $title (uniq $tags) -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict "byTitle" ($rows.Get "byTitle") "options" ($rows.Get "options")) -}}
