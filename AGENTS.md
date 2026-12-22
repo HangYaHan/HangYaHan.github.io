@@ -42,17 +42,22 @@ subseries: "年度投资复盘"        # optional; requires series
 - `layouts/partials/splash.html` — full-screen welcome overlay (copy inside marked `【文案区】`).
 - `layouts/home.html` — homepage (sidebar / Daily Pick / Now / Navigation / Recent) + terminal (`ls`/`cat`/`tags`/`server`, reads `#term-index`).
 - `layouts/section/archive.html` — Archive page: **ECharts graph** (injects JSON + loads `bloggraph.js`) + **按半年折叠的时间归档**. Category tree and series area were removed.
-- `layouts/section/utility.html`, `layouts/shortcodes/{dca,mortgage,option,fundfee,diewithzero,army,climb,rule72,life,life-gallery,prompts}.html` — finance tools, 指挥官作战室, 复利攀登/72 原则, 生命游戏, 提示词库.
-- Utility pages: `content/utility/{dca,mortgage,option,fundfee,diewithzero,army,climb,rule72,life,ai_working}.md`.
+- `layouts/section/finance.html` — Finance 持仓面板、账户筛选和金融工作台入口。
+- Finance pages: `content/finance/{grid,dca,mortgage,option,fundfee,diewithzero,climb,rule72}.md`，计算器由 `layouts/shortcodes/` 下的对应模板实现（网格使用 `gridstrategy.html`）。
 - `static/js/bloggraph.js` — Archive graph logic (modes: 全部/双链/关键词/分类).
 - `assets/css/_override.scss` — palette variables (月白 / 天青 / 黛蓝).
-- `assets/css/_custom.scss` — components & design tokens (`--ui-*`, `--g-*`); homepage, terminal, graph, curated, splash, header subtitle, army, SOP/prompts, life gallery.
-- `static/footprint.json`, `static/china-cities.json`, `static/lib/chart.umd.min.js`, `static/lib/echarts.min.js` (ECharts 5.5.1), `static/army/` (unit sprites/commanders/flags/medals), `static/icons/` (4 个导航图标 SVG + 许可说明), `static/js/{terminal,life-patterns,bloggraph}.js`. Archive/Curated 使用本地 ECharts，不走 CDN。
+- `assets/css/_custom.scss` — components & design tokens (`--ui-*`, `--g-*`); homepage, terminal, graph, curated, splash, header subtitle, Finance.
+- `static/footprint.json`, `static/china-cities.json`, `static/lib/chart.umd.min.js`, `static/lib/echarts.min.js` (ECharts 5.5.1), `static/icons/` (4 个导航图标 SVG + 许可说明), `static/js/{terminal,bloggraph,finance}.js`. Archive/Curated 使用本地 ECharts，不走 CDN。
 
 ## Dark mode gotcha (important)
 
 - LoveIt toggles `document.body[theme="dark"]`, **not** `html[data-theme="dark"]`.
 - In SCSS always write `body[theme="dark"] & { … }` for dark overrides. Using `html[data-theme=…]` silently does nothing.
+
+## Site palette
+
+- 站点界面统一使用黑、白、灰。新增或修改页面时，复用 `assets/css/_custom.scss` 中的 `--ui-*`、`--g-*` 灰阶色值，覆盖背景、文字、边框、按钮、交互状态及图表。浅色和深色主题都遵循灰阶。
+- 图表用明度、线型、纹理和文字区分数据与状态。只有作者明确要求时才加入彩色界面元素。
 
 ## CI / deployment
 
@@ -81,8 +86,8 @@ subseries: "年度投资复盘"        # optional; requires series
 ## Config & content you can edit
 
 - `hugo.toml` — main config (title, menu, `params`, timezone `Asia/Shanghai`, footer).
-- `content/` — posts and pages (`about/`, `archive/`, `curated/`, `utility/`, `_index.md`).
-- `data/` — `army.yaml`（指挥官作战室）、`prompts.yaml`（AI_working 好用提示词）.
+- `content/` — posts and pages (`about/`, `archive/`, `curated/`, `finance/`, `_index.md`).
+- `data/portfolio.yaml` — Finance 各账户持仓记录，更新此文件同步所有账户及合并持仓占比。
 - `static/` — static assets (`js/`, `lib/`, `.json`, images).
 - `assets/` — stylesheets (`_override.scss`, `_custom.scss`).
 - `layouts/` — template overrides listed above.

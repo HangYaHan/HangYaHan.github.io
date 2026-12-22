@@ -46,16 +46,10 @@ timezone = "Asia/Shanghai"
     url = "/curated/"
   [[menu.main]]
     weight = 4
-    identifier = "utility"
-    name = "Utility"
-    pre = '<i class="fa-solid fa-calculator" aria-hidden="true"></i> '
-    url = "/utility/"
-  [[menu.main]]
-    weight = 5
-    identifier = "research"
-    name = "Research"
-    pre = '<i class="fa-solid fa-atom" aria-hidden="true"></i> '
-    url = "/research/"
+    identifier = "finance"
+    name = "Finance"
+    pre = '<i class="fa-solid fa-chart-line" aria-hidden="true"></i> '
+    url = "/finance/"
   [[menu.main]]
     weight = 6
     identifier = "experience"

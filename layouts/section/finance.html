@@ -1,0 +1,82 @@
+{{- define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end -}}
+
+{{- define "content" -}}
+    {{- $portfolio := hugo.Data.portfolio -}}
+    {{- $all := slice -}}
+    {{- range $portfolio.accounts -}}{{- $all = $all | append .holdings -}}{{- end -}}
+    {{- $views := slice (dict "key" "all" "name" "全部账户" "holdings" $all) -}}
+    {{- range $portfolio.accounts -}}
+        {{- $views = $views | append (dict "key" .key "name" .name "holdings" .holdings) -}}
+    {{- end -}}
+    <div class="page finance-desk">
+        <div class="fd-heading">
+            <h1>Finance</h1>
+        </div>
+        <div class="fd-layout" id="finance-workspace">
+            <aside class="fd-sidebar fd-panel" aria-label="账户导航">
+                <h2>账户</h2>
+                <div class="fd-accounts" role="group" aria-label="选择持仓账户">
+                    {{- range $views -}}
+                        <button type="button" class="fd-account{{ if eq .key "all" }} is-active{{ end }}" data-finance-account="{{ .key }}" aria-controls="finance-{{ .key }}" aria-pressed="{{ if eq .key "all" }}true{{ else }}false{{ end }}">
+                            <i class="fa-solid {{ if eq .key "all" }}fa-layer-group{{ else }}fa-circle-user{{ end }}" aria-hidden="true"></i>
+                            <span>{{ .name }}</span><span class="fd-account-arrow" aria-hidden="true">›</span>
+                        </button>
+                    {{- end -}}
+                </div>
+                <div class="fd-sidebar-footer">
+                    <span>持仓记录日期</span><time>{{ $portfolio.updated }}</time>
+                </div>
+            </aside>
+            <div class="fd-center" aria-label="持仓工作区">
+                {{- range $views -}}
+                    {{- $positions := dict -}}
+                    {{- $total := 0 -}}
+                    {{- range .holdings -}}
+                        {{- $total = add $total .amount -}}
+                        {{- $amount := add (index $positions .name | default 0) .amount -}}
+                        {{- $positions = merge $positions (dict .name $amount) -}}
+                    {{- end -}}
+                    {{- $rows := slice -}}
+                    {{- range $name, $amount := $positions -}}
+                        {{- $rows = $rows | append (dict "name" $name "amount" $amount) -}}
+                    {{- end -}}
+                    {{- $rows = sort $rows "amount" "desc" -}}
+                    {{- $denominator := math.Max 1 $total -}}
+                    <section class="fd-panel fd-portfolio" id="finance-{{ .key }}" {{ if ne .key "all" }}hidden{{ end }}>
+                        <div class="fd-panel-heading"><div><h2>持仓总览</h2><span>{{ .name }}</span></div></div>
+                        <div class="fd-metrics">
+                            <div><span>记录项目</span><strong>{{ len $rows }}</strong></div>
+                            <div><span>最大单项占比</span>{{ with index $rows 0 }}<strong>{{ printf "%.1f" (mul 100 (div (float .amount) (float $denominator))) }}<small>%</small></strong><span>{{ .name }}</span>{{ else }}<strong>—</strong>{{ end }}</div>
+                            <div><span>现金占比</span><strong>{{ printf "%.1f" (mul 100 (div (float (index $positions "现金" | default 0)) (float $denominator))) }}<small>%</small></strong></div>
+                        </div>
+                        <div class="fd-holdings-header"><span>标的</span><span>持仓结构</span><span>占比</span></div>
+                        <div class="fd-holdings">
+                            {{- range $rows -}}
+                                {{- $weight := mul 100 (div (float .amount) (float $denominator)) -}}
+                                <div class="fd-holding"><span class="fd-holding-name">{{ .name }}</span><span class="fd-holding-track" aria-hidden="true"><span style="width: {{ printf "%.3f" $weight }}%"></span></span><strong>{{ printf "%.1f" $weight }}%</strong></div>
+                            {{- end -}}
+                        </div>
+                        <p class="fd-muted">占比依据已记录的持仓明细计算。</p>
+                    </section>
+                {{- end -}}
+            </div>
+            <aside class="fd-right" aria-label="金融工具">
+                <section class="fd-panel fd-strategy">
+                    <h2>交易策略</h2>
+                    <a class="fd-workbench" href="/finance/grid/"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><strong>网格策略</strong><span aria-hidden="true">↗</span></a>
+                    <a class="fd-workbench" href="/finance/option/"><i class="fa-solid fa-chart-area" aria-hidden="true"></i><strong>期权策略</strong><span aria-hidden="true">↗</span></a>
+                </section>
+                <section class="fd-panel fd-tools">
+                    <h2>投资与财务</h2>
+                    <a class="fd-tool" href="/finance/dca/"><span>定投计算器</span><span aria-hidden="true">↗</span></a>
+                    <a class="fd-tool" href="/finance/fundfee/"><span>基金费率</span><span aria-hidden="true">↗</span></a>
+                    <a class="fd-tool" href="/finance/climb/"><span>复利攀登</span><span aria-hidden="true">↗</span></a>
+                    <a class="fd-tool" href="/finance/mortgage/"><span>房贷计算器</span><span aria-hidden="true">↗</span></a>
+                    <a class="fd-tool" href="/finance/diewithzero/"><span>Die With Zero</span><span aria-hidden="true">↗</span></a>
+                    <a class="fd-tool" href="/finance/rule72/"><span>72 原则</span><span aria-hidden="true">↗</span></a>
+                </section>
+            </aside>
+        </div>
+    </div>
+    <script src="{{ "js/finance.js" | relURL }}" defer></script>
+{{- end -}}

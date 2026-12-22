@@ -1,0 +1,45 @@
+updated: '2026-10-11'
+accounts:
+- key: eagle
+  name: Eagle
+  holdings:
+  - name: 某猪肉龙头
+    amount: 41000
+  - name: 某航空股
+    amount: 13000
+  - name: 黄金ETF
+    amount: 12000
+  - name: 旅游ETF
+    amount: 7000
+  - name: 50ETF
+    amount: 6000
+  - name: 酒ETF
+    amount: 5000
+  - name: 纳指/标普ETF
+    amount: 2000
+  - name: 国债逆回购
+    amount: 1000
+  - name: 养老ETF
+    amount: 400
+  - name: 红利基金
+    amount: 100
+- key: sonja
+  name: Sonja
+  holdings:
+  - name: 养殖ETF
+    amount: 4000
+  - name: 现金
+    amount: 3500
+  - name: 债券
+    amount: 2000
+  - name: 黄金ETF
+    amount: 500
+- key: sasha
+  name: Sasha
+  holdings:
+  - name: 某猪肉龙头
+    amount: 8000
+  - name: 畜牧ETF
+    amount: 6000
+  - name: 现金
+    amount: 2000

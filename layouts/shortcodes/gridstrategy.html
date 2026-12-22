@@ -1,0 +1,94 @@
+<div class="grid-strategy" id="grid-strategy">
+    <div class="gs-toolbar"><a class="gs-back" href="/finance/">← Finance</a>
+        <div class="gs-tabs" role="group" aria-label="工作模式"><button type="button" data-grid-mode="analysis" aria-pressed="true"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>网格分析</span></button><button type="button" data-grid-mode="plan" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>网格规划</span></button></div>
+    </div>
+    <div class="gs-workspace">
+        <aside class="gs-settings">
+            <section class="gs-panel">
+                <h2>资金与价格</h2>
+                <label class="gs-row" for="gs-price"><span>初始基准价</span><span class="gs-input"><input id="gs-price" type="number" min="0.001" step="any" value="10"><span>元</span></span></label>
+                <label class="gs-row" for="gs-cash"><span>可用资金</span><span class="gs-input"><input id="gs-cash" type="number" min="0" step="any" value="100000"><span>元</span></span></label>
+                <label class="gs-row" for="gs-holding"><span>当前持仓</span><span class="gs-input"><input id="gs-holding" type="number" min="0" step="1" value="10000"><span>股</span></span></label>
+            </section>
+            <section class="gs-panel" id="gs-manual">
+                <h2>网格参数</h2>
+                <label class="gs-row" for="gs-up"><span>每涨卖出</span><span class="gs-input"><input id="gs-up" type="number" min="0.01" step="any" value="1"><span>%</span></span></label>
+                <label class="gs-row" for="gs-down"><span>每跌买入</span><span class="gs-input"><input id="gs-down" type="number" min="0.01" max="99" step="any" value="1"><span>%</span></span></label>
+                <label class="gs-row" for="gs-sell"><span>每笔卖出</span><span class="gs-input"><input id="gs-sell" type="number" min="1" step="1" value="1000"><span>股</span></span></label>
+                <label class="gs-row" for="gs-buy"><span>每笔买入</span><span class="gs-input"><input id="gs-buy" type="number" min="1" step="1" value="1000"><span>股</span></span></label>
+            </section>
+            <section class="gs-panel" id="gs-planning" hidden>
+                <h2>策略目标</h2>
+                <div class="gs-direction" role="group" aria-label="策略目标"><button type="button" data-direction="balanced" aria-pressed="true">均衡</button><button type="button" data-direction="build" aria-pressed="false">建仓</button><button type="button" data-direction="reduce" aria-pressed="false">减仓</button></div>
+                <label class="gs-row" for="gs-target"><span>目标持仓</span><span class="gs-input"><input id="gs-target" type="number" min="0" step="1" value="10000"><span>股</span></span></label>
+                <button type="button" class="gs-primary" id="gs-plan">生成网格方案</button>
+            </section>
+            <section class="gs-panel">
+                <h2>仓位边界</h2>
+                <label class="gs-row" for="gs-min"><span>最低保留</span><span class="gs-input"><input id="gs-min" type="number" min="0" step="1" value="0"><span>股</span></span></label>
+                <label class="gs-row" for="gs-max"><span>最高持仓</span><span class="gs-input"><input id="gs-max" type="number" min="1" step="1" value="20000"><span>股</span></span></label>
+            </section>
+            <section class="gs-panel">
+                <h2>模拟条件</h2>
+                <label class="gs-row" for="gs-vol"><span>年化波动率</span><span class="gs-input"><input id="gs-vol" type="number" min="0" max="200" step="any" value="20"><span>%</span></span></label>
+                <label class="gs-row" for="gs-days"><span>模拟期限</span><span class="gs-input"><input id="gs-days" type="number" min="1" max="120" step="1" value="20"><span>日</span></span></label>
+                <details class="gs-method"><summary>交易约束</summary>
+                    <label class="gs-row" for="gs-fee"><span>单边费率</span><span class="gs-input"><input id="gs-fee" type="number" min="0" max="5" step="any" value="0.025"><span>%</span></span></label>
+                    <label class="gs-row" for="gs-lot"><span>最小委托单位</span><span class="gs-input"><input id="gs-lot" type="number" min="1" step="1" value="100"><span>股</span></span></label>
+                </details>
+                <div class="gs-vol-metrics"><div><span>单日 σ</span><strong id="gs-day-vol">—</strong></div><div><span>20 日 σ</span><strong id="gs-month-vol">—</strong></div></div>
+                <p class="gs-muted">按每年 252 个交易日折算。</p>
+            </section>
+        </aside>
+        <div class="gs-center">
+        <section class="gs-panel gs-figure">
+            <div class="gs-figure-heading"><div><h2>模拟价格路径</h2><span>示例路径与实际成交点</span></div><strong id="gs-base">—</strong></div>
+            <div class="gs-chart-wrap"><canvas id="gs-chart" aria-label="买卖网格和单向涨跌情景示意"></canvas></div>
+            <div class="gs-legend"><span><i class="gs-legend-base"></i>基准价</span><span><i class="gs-legend-sell"></i>卖出点 ●</span><span><i class="gs-legend-buy"></i>买入点 ○</span><span><i class="gs-legend-band"></i>期限 ±1σ</span></div>
+            <div class="gs-cycle">
+                <section><span>先买后卖 · 配对收益</span><strong id="gs-cycle-up">—</strong><small id="gs-cycle-up-detail"></small></section>
+                <section><span>先卖后买 · 配对收益</span><strong id="gs-cycle-down">—</strong><small id="gs-cycle-down-detail"></small></section>
+            </div>
+            <p class="gs-muted" id="gs-cycle-note"></p>
+            <details class="gs-method"><summary>数学模型与推导</summary>
+                <p>设 a = ln(1 + 上涨间距)，b = −ln(1 − 下跌间距)，σ 为年化波动率。在无漂移对数布朗运动中，离开区间 (−b, a) 的平均时间为 ab / σ² 年。因此理论触发频率为 σ² / (ab)，两侧网格同时减半，触发频率近似变为四倍。</p>
+                <p>向上触发概率为 b / (a + b)，向下为 a / (a + b)。这是假设价格连续且没有执行约束时的长期理论结果。<a href="https://wt.iam.uni-bonn.de/fileadmin/WT/Inhalt/people/Andreas_Eberle/IntroStoAn1516/IntroStochAn4.pdf" target="_blank" rel="noopener">首次离开时间参考</a></p>
+                <p>模拟采用零价格漂移的几何布朗运动，每交易日 48 个等长时间段；区间内价格按单调变化近似，跨格逐笔成交并更新基准价。受资金、持仓和委托单位约束。使用单边比例费用，未建模最低佣金、滑点、涨跌停、T+1 和真实委托队列；密集网格可能遗漏段内反复触发。配对使用后进先出匹配，不含初始仓位的历史成本；总盈亏按期末资产减期初资产计算。</p>
+            </details>
+        </section>
+        <section class="gs-panel gs-plan-output" id="gs-plan-output" hidden>
+            <h2>策略方案</h2>
+            <div id="gs-plan-results"></div>
+            <div id="gs-recipe" hidden><div class="gs-recipe-heading"><strong>可填写的券商条件单</strong><button type="button" id="gs-copy">复制参数</button></div><pre id="gs-recipe-text"></pre></div>
+            <p class="gs-muted">候选采用固定股数的单一网格；需在券商端手动创建。</p>
+            <details class="gs-method"><summary>参数搜索与目标函数</summary><p>候选间距由日波动率的多个倍数及 0.5%、1%、2% 固定间距组成，上涨与下跌间距独立组合。过滤不能覆盖双边比例费用的间距。结合本金、仓位区间、目标差额、最小委托单位和理论净仓位方向搜索买卖数量。均衡模式也允许通过数量补偿买卖触发频率差异。</p><p>有效间距定义为 √[ln(1 + 上涨间距) × −ln(1 − 下跌间距)]，理论触发率与其平方成反比。按候选有效间距的三分位划分密集、适中、宽距三个搜索区间，在各区间独立找方案。</p><p>定义 P 为目标达成率，R 为资金或可卖仓位不足概率，E 为平均绝对仓位偏差除以仓位区间，F 为日均成交次数。建仓/减仓的密集得分 = P − 0.10R − 0.15E；适中 = P − 1.25R − 0.35E；宽距 = P − 0.30R − 0.25E − 0.20F。均衡模式重视配对净收益，设 G = 配对净收益 / [初始资产 × max(0.01, σ√(期限/252))]，密集得分 = G + 0.10P − 0.30R − 0.25E；适中 = 0.35G + 0.05P − 1.25R − 0.50E；宽距 = 0.70G + 0.05P − 0.30R − 0.25E − 0.20F。权重为当前默认偏好。</p><p>先在 64 条共同路径筛选各密度区间中得分较高且间距多样的候选，再用 256 条独立路径复核并选出各区间得分最高的方案。建仓以期末持仓不低于目标为达成，减仓反之，均衡允许一个最小委托单位的偏差。</p></details>
+        </section>
+    <section class="gs-panel gs-vol-guide">
+        <h2>历史波动率参考</h2>
+        <p class="gs-muted">以下为截至 2026-10-30 的近五年年化历史标准差。点击数值可填入预期波动率。</p>
+        <div class="gs-reference">
+            <button type="button" data-vol="12.12"><span>MSCI World（加元）</span><strong>12.12%</strong></button>
+            <button type="button" data-vol="18.79"><span>MSCI Emerging Markets（美元）</span><strong>18.79%</strong></button>
+            <button type="button" data-vol="22.91"><span>MSCI China A Onshore（美元）</span><strong>22.91%</strong></button>
+        </div>
+        <p class="gs-muted">来源：<a href="https://www.msci.com/documents/10199/196ba60a-2528-4a94-9b54-502ec8a0a020" target="_blank" rel="noopener">MSCI World 指数报告（每月总收益）</a>、<a href="https://www.msci.com/documents/10199/df29e199-b270-4b2f-ad8f-285ddafa53e4" target="_blank" rel="noopener">MSCI 中国 A 股国际指数报告（每月净收益）</a>。币种和收益口径不同，仅作量级参考。</p>
+        <details class="gs-method"><summary>波动率的计算方法</summary><dl class="gs-methods">
+            <dt>收盘收益率标准差</dt><dd>取最近 20、50 或 100 个交易日的日收益率，计算样本标准差并乘 √252 年化。</dd>
+            <dt>高低价波动率</dt><dd>Parkinson 等方法利用每日最高价与最低价的对数比率，补充日内价格波动信息。</dd>
+            <dt>隐含波动率</dt><dd>从期权价格反推市场定价中包含的未来波动率，取决于期限及执行价。</dd>
+        </dl></details>
+    </section>
+        </div>
+        <aside class="gs-panel gs-scenarios">
+            <h2>风险边界</h2>
+            <div id="gs-boundaries" aria-live="polite"></div>
+            <h2 class="gs-result-heading">收益与触发估计</h2>
+            <div id="gs-theory"></div>
+            <p id="gs-status" class="gs-muted" aria-live="polite"></p>
+            <div id="gs-results" aria-live="polite"></div>
+        </aside>
+    </div>
+    <p class="gs-error" id="gs-error" role="status"></p>
+</div>
+<script src="{{ "js/gridmodel.js" | relURL }}" defer></script>
+<script src="{{ "js/gridstrategy.js" | relURL }}" defer></script>
