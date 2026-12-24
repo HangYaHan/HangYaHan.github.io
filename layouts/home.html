@@ -182,14 +182,12 @@
                 <div class="home-card-body home-nav-guide">
                     <div class="home-nav-grid">
                         <a class="home-nav-block" href="/about/"><i class="fa-regular fa-user" aria-hidden="true"></i><span>About / 关于</span></a>
-                        <div class="home-nav-pair">
-                            {{ with .Site.GetPage "/writings" }}
-                            <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Writings / 文章</span></a>
-                            {{ end }}
-                            {{ with .Site.GetPage "/album" }}
-                            <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Album / 相册</span></a>
-                            {{ end }}
-                        </div>
+                        {{ with .Site.GetPage "/writings" }}
+                        <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Writings / 文章</span></a>
+                        {{ end }}
+                        {{ with .Site.GetPage "/album" }}
+                        <a class="home-nav-block" href="{{ .RelPermalink }}"><i class="fa-regular fa-images" aria-hidden="true"></i><span>Albums / 相册</span></a>
+                        {{ end }}
                         <a class="home-nav-block" href="/curated/"><i class="fa-regular fa-star" aria-hidden="true"></i><span>Curated / 收藏</span></a>
                         <a class="home-nav-block" href="/finance/"><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance / 金融</span></a>
                         <a class="home-nav-block" href="/experience/"><i class="fa-solid fa-glasses" aria-hidden="true"></i><span>Experience / 人生的经验</span></a>

@@ -24,7 +24,7 @@
             downGrids, upGrids, downPrice: s.price * fall ** downGrids, upPrice: s.price * rise ** upGrids,
             usedCash: tradeValue(s.price, fall, s.buy, downGrids) * (1 + s.fee),
             soldShares: upGrids * s.sell,
-            downReason: downGrids === cashGrids ? '资金不足' : '持仓上限',
+            downReason: !Number.isFinite(downGrids) ? '无有限边界' : downGrids === cashGrids ? '资金不足' : '持仓上限',
             upReason: '达到最低可卖仓位'
         };
     }
@@ -48,10 +48,10 @@
         };
     }
 
-    function paths(settings, size, seed = 20261222) {
+    function paths(settings, size, seed = 20261222, intervals = 192) {
         const rng = random(seed);
-        const steps = settings.days * 48;
-        const dt = 1 / (252 * 48);
+        const steps = settings.days * intervals;
+        const dt = 1 / (252 * intervals);
         const drift = -0.5 * settings.vol ** 2 * dt;
         const sigma = settings.vol * Math.sqrt(dt);
         return Array.from({ length: size }, () => {
@@ -137,7 +137,7 @@
             trades += r.trades; pairProfit += r.pairProfit; profit += r.profit;
             excess += r.excess; fees += r.fees; holding += r.holding;
             capital += Number(r.capitalBlocked); stock += Number(r.stockBlocked); cap += Number(r.maxBlocked);
-            blocked += Number(r.capitalBlocked || r.stockBlocked);
+            blocked += Number(r.capitalBlocked || r.stockBlocked || r.maxBlocked);
             absoluteError += Math.abs(r.holding - target);
             success += Number(direction === 'build' ? r.holding >= target
                 : direction === 'reduce' ? r.holding <= target : Math.abs(r.holding - target) <= tolerance);
@@ -154,12 +154,12 @@
     function candidates(s, target, direction) {
         const daily = s.vol / Math.sqrt(252);
         const spacings = [...new Set([
-            0.005, 0.01, 0.02,
+            0.001, 0.0015, 0.002, 0.003, 0.005, 0.01, 0.02,
             ...[0.35, 0.65, 1, 1.5, 2.4, 3.5].map(factor =>
                 Math.max(0.001, Math.min(0.15, Math.round(daily * factor * 1000) / 1000)))
         ])].sort((a, b) => a - b);
         const capacity = Math.max(s.lot, Math.min(s.maxHolding - s.minHolding, s.cash / s.price + s.holding - s.minHolding));
-        const baseSizes = [...new Set([8, 16, 32].map(divisor => Math.max(s.lot, Math.floor(capacity / divisor / s.lot) * s.lot)))];
+        const baseSizes = [...new Set([s.lot, ...[8, 16, 32, 64].map(divisor => Math.max(s.lot, Math.floor(capacity / divisor / s.lot) * s.lot))])];
         if (Math.abs(target - s.holding) >= s.lot) baseSizes.push(Math.max(s.lot, Math.round(Math.abs(target - s.holding) / 8 / s.lot) * s.lot));
         const biases = [1, 1.5, 2, 3];
         const result = [];
@@ -196,27 +196,27 @@
     }
 
     function scores(s, stats, direction) {
-        const range = Math.max(s.lot, s.maxHolding - s.minHolding);
+        const range = Math.max(s.lot, Math.min(s.maxHolding - s.minHolding, s.holding + s.cash / s.price - s.minHolding));
         const error = stats.absoluteError / range;
         if (direction === 'balanced') {
             const value = Math.max(1, s.cash + s.holding * s.price);
             const volatilityScale = Math.max(.01, s.vol * Math.sqrt(s.days / 252));
             const gridReturn = stats.pairProfit / (value * volatilityScale);
             return {
-                target: gridReturn + 0.10 * stats.success - 0.30 * stats.blocked - 0.25 * error,
+                target: gridReturn + 0.10 * stats.success - 0.12 * stats.blocked - 0.15 * error + 0.04 * Math.log1p(stats.trades / s.days),
                 safety: 0.35 * gridReturn + 0.05 * stats.success - 1.25 * stats.blocked - 0.50 * error,
                 lowFrequency: 0.70 * gridReturn + 0.05 * stats.success - 0.30 * stats.blocked - 0.25 * error - 0.20 * stats.trades / s.days
             };
         }
         return {
-            target: stats.success - 0.15 * error - 0.10 * stats.blocked,
+            target: stats.success - 0.15 * error - 0.10 * stats.blocked + 0.04 * Math.log1p(stats.trades / s.days),
             safety: stats.success - 1.25 * stats.blocked - 0.35 * error,
             lowFrequency: stats.success - 0.30 * stats.blocked - 0.25 * error - 0.20 * stats.trades / s.days
         };
     }
 
     function plan(s, target, direction) {
-        const screening = paths(s, 64);
+        const screening = paths(s, 32, 20261222, 96);
         const profiles = [
             { id: 'dense', priority: 'target' },
             { id: 'medium', priority: 'safety' },
@@ -229,7 +229,7 @@
         });
         if (!evaluated.length) return { finalists: [], tested: 0 };
         const gaps = [...new Set(evaluated.map(item => item.gap))].sort((a, b) => a - b);
-        const lowerCut = gaps[Math.ceil(gaps.length / 3) - 1];
+        const lowerCut = gaps[Math.max(0, Math.ceil(gaps.length / 5) - 1)];
         const upperCut = gaps[Math.ceil(2 * gaps.length / 3) - 1];
         const buckets = [[], [], []];
         for (const item of evaluated) buckets[item.gap <= lowerCut ? 0 : item.gap <= upperCut ? 1 : 2].push(item);

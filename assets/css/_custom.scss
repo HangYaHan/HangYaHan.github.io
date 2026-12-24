@@ -1382,22 +1382,6 @@ body[theme="dark"] {
         }
     }
 
-    .home-nav-pair {
-        display: grid;
-        grid-template-rows: repeat(2, minmax(0, 1fr));
-        gap: 0.3rem;
-
-        .home-nav-block {
-            flex-direction: row;
-            gap: 0.3rem;
-            aspect-ratio: auto;
-            padding: 0.25rem;
-        }
-
-        i {
-            font-size: 0.85rem;
-        }
-    }
 }
 
 /* ============================================
@@ -2057,8 +2041,24 @@ body[theme="dark"] {
     .gs-direction { margin-bottom: .6rem; }
     .gs-primary { display: block; width: 100%; padding: .7rem .5rem; margin-top: .85rem; border: 1px solid var(--ui-card-border); border-radius: .4rem; background: var(--g-node-cat); color: var(--g-surface); font: inherit; font-weight: 600; cursor: pointer; }
     .gs-primary:disabled { opacity: .55; cursor: wait; }
-    .gs-workspace { display: grid; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr) minmax(15rem, 18rem); align-items: stretch; gap: 1rem; }
-    .gs-settings { display: grid; gap: .85rem; min-width: 0; align-content: start; }
+    .gs-workspace { display: grid; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr) minmax(15rem, 18rem); align-items: start; gap: 1rem; }
+    &[data-mode="plan"] .gs-workspace { grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr) minmax(15rem, 18rem); }
+    .gs-settings { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+    .gs-settings > .gs-panel { padding: .65rem 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+    .gs-settings > .gs-panel + .gs-panel { border-top: 1px solid var(--ui-card-border); }
+    .gs-settings > .gs-panel:first-child { padding-top: 0; }
+    .gs-settings .gs-row { padding: .32rem 0; border-top: 0; font-size: .83rem; }
+    .gs-settings .gs-panel h2 { font-size: .95rem; margin-bottom: .4rem; }
+    .gs-settings input { padding-block: .35rem; }
+    .gs-settings .gs-input > span { top: .35rem; }
+    .gs-settings .gs-method { margin-top: .45rem; padding-top: .45rem; }
+    .gs-settings #gs-plan { margin: .8rem 0 .35rem; }
+    .gs-settings .gs-plan-output { border-top: 1px solid var(--ui-card-border); margin-top: .5rem; }
+    .gs-quote { margin-bottom: .5rem; font-size: .8rem; }
+    .gs-quote > div:first-of-type { display: flex; gap: .35rem; margin-top: .25rem; }
+    .gs-quote button { border: 1px solid var(--ui-card-border); border-radius: .3rem; background: var(--ui-surface-hover); color: var(--g-text); padding: .35rem .5rem; font: inherit; cursor: pointer; white-space: nowrap; }
+    .gs-quote-choices { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .gs-quote-choices button { font-size: .72rem; }
     .gs-center { display: flex; flex-direction: column; gap: .85rem; min-width: 0; }
     .gs-panel {
         min-width: 0;
@@ -2105,9 +2105,11 @@ body[theme="dark"] {
     .gs-figure-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
     .gs-figure-heading h2 { margin-bottom: .15rem; }
     .gs-figure-heading > strong { font-size: 1.25rem; white-space: nowrap; }
-    .gs-figure { flex: 1; display: flex; flex-direction: column; }
-    .gs-chart-wrap { margin-top: .65rem; min-height: 21rem; flex: 1 0 21rem; position: relative; }
+    .gs-figure { display: flex; flex-direction: column; }
+    .gs-chart-wrap { margin-top: .65rem; height: 24rem; position: relative; }
     #gs-chart { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+    .gs-chart-empty { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; text-align: center; color: var(--g-text-muted); font-size: .85rem; }
+    &[data-mode="plan"][data-has-result="false"] .gs-chart-empty { display: flex; }
     .gs-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem .85rem; font-size: .7rem; color: var(--g-text-muted); }
     .gs-legend span { display: flex; gap: .35rem; align-items: center; }
     .gs-legend i { display: inline-block; width: 1.15rem; border-top: 1px solid var(--g-border); }
@@ -2127,8 +2129,9 @@ body[theme="dark"] {
     .gs-result-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--ui-card-border); padding: .5rem 0; font-size: .8rem; }
     .gs-result-list dt { color: var(--g-text-muted); }
     .gs-result-list dd { font-weight: 650; margin: 0; text-align: right; white-space: nowrap; }
-    .gs-candidates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin: .65rem 0 1rem; }
-    .gs-candidates button { display: grid; text-align: left; gap: .3rem; padding: .65rem; border: 1px solid var(--ui-card-border); border-radius: .4rem; color: var(--g-text); background: var(--ui-surface); font: inherit; cursor: pointer; }
+    .gs-candidates { display: grid; grid-template-columns: 1fr; gap: .35rem; margin: .55rem 0 .3rem; }
+    .gs-candidates button { display: grid; grid-template-columns: 1fr auto; text-align: left; gap: .25rem .45rem; padding: .55rem .6rem; border: 1px solid var(--ui-card-border); border-radius: .35rem; color: var(--g-text); background: var(--ui-surface); font: inherit; cursor: pointer; }
+    .gs-candidates button > small { grid-column: 1 / -1; }
     .gs-candidates button[aria-pressed="true"], .gs-candidates button:hover { background: var(--ui-surface-hover); border-color: var(--ui-ring); }
     .gs-candidates button span, .gs-candidates button small { font-size: .72rem; color: var(--g-text-muted); }
     .gs-candidates button strong { font-size: .9rem; }
@@ -2137,7 +2140,7 @@ body[theme="dark"] {
     .gs-recipe-heading button:hover { background: var(--ui-surface-hover); }
     #gs-recipe-text { white-space: pre-wrap; margin: .5rem 0; padding: .65rem; font-family: inherit; font-size: .82rem; line-height: 1.7; background: var(--ui-surface-hover); border-radius: .3rem; overflow-wrap: anywhere; }
     .gs-vol-guide { margin: 0; }
-    .gs-reference { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: .8rem; }
+    .gs-reference { display: grid; grid-template-columns: 1fr; gap: .35rem; margin-top: .55rem; }
     .gs-reference button { display: grid; gap: .3rem; text-align: left; font: inherit; color: var(--g-text); background: var(--ui-surface); border: 1px solid var(--ui-card-border); border-radius: .4rem; padding: .65rem .7rem; cursor: pointer; }
     .gs-reference button:hover { background: var(--ui-surface-hover); border-color: var(--ui-ring); }
     .gs-reference span { color: var(--g-text-muted); font-size: .75rem; }
@@ -2149,18 +2152,19 @@ body[theme="dark"] {
     .gs-methods dd { margin-left: 0; }
     .gs-error:empty { display: none; }
     @media (max-width: 1020px) {
-        .gs-workspace { grid-template-columns: minmax(13rem, 16rem) minmax(0, 1fr); }
+        .gs-workspace, &[data-mode="plan"] .gs-workspace { grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); }
         .gs-scenarios { grid-column: 1 / -1; align-self: start; }
         #gs-boundaries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
     }
     @media (max-width: 640px) {
+        &[data-mode="plan"] .gs-workspace { grid-template-columns: 1fr; }
         .gs-toolbar { display: flex; flex-wrap: wrap; gap: .65rem; }
         .gs-tabs { width: 100%; }
         .gs-workspace { grid-template-columns: 1fr; }
         .gs-panel { padding: .85rem 1rem; }
         #gs-boundaries, .gs-candidates { grid-template-columns: 1fr; }
         .gs-reference { grid-template-columns: 1fr; }
-        .gs-chart-wrap { min-height: 18rem; flex-basis: 18rem; }
+        .gs-chart-wrap { height: 18rem; }
     }
 }
 
@@ -2997,21 +3001,6 @@ body:has(.terminal-page) footer.footer {
         display: none;
     }
 }
-#header-desktop .menu-pair {
-    display: inline-grid;
-    vertical-align: middle;
-    line-height: 1.15;
-
-    .menu-item {
-        display: block;
-        padding-block: 0.15rem;
-    }
-}
-
-#header-mobile .menu-pair {
-    display: block;
-}
-
 .page.album-page {
     width: 92%;
     max-width: 68rem;

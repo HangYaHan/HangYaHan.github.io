@@ -15,13 +15,13 @@
         return {
             price: number('price'), cash: number('cash'), holding: number('holding'),
             up: number('up') / 100, down: number('down') / 100, buy: number('buy'), sell: number('sell'),
-            minHolding: number('min'), maxHolding: number('max'),
+            minHolding: number('min'), maxHolding: get('max').value === '' ? Infinity : number('max'),
             vol: number('vol') / 100, days: number('days'), fee: number('fee') / 100, lot: number('lot')
         };
     }
 
     function validate(s, planning) {
-        const inputs = [...root.querySelectorAll('input')].filter(input => !input.closest('[hidden]'));
+        const inputs = [...root.querySelectorAll('input[type="number"]')].filter(input => !input.closest('[hidden]') && !(input === get('max') && input.value === ''));
         if (!inputs.every(input => input.checkValidity() && Number.isFinite(input.valueAsNumber))) return '请检查输入数值。';
         if (s.minHolding > s.holding || s.holding > s.maxHolding || s.minHolding >= s.maxHolding) return '当前持仓应处于有效的最低与最高仓位之间。';
         if (!planning && (s.buy % s.lot || s.sell % s.lot)) return '买卖数量应为最小委托单位的整数倍。';
@@ -164,6 +164,7 @@
 
     function renderGrid(s) {
         current = s;
+        root.dataset.hasResult = 'true';
         const path = model.paths(s, 1)[0];
         sample = { path, events: model.replay(s, path, true).events };
         const dayVol = s.vol / Math.sqrt(252);
@@ -185,10 +186,12 @@
 
     function clearResults() {
         current = null; sample = null;
+        root.dataset.hasResult = 'false';
         draw();
         for (const id of ['base', 'cycle-up', 'cycle-down', 'day-vol', 'month-vol']) get(id).textContent = '—';
         for (const id of ['cycle-up-detail', 'cycle-down-detail', 'cycle-note', 'boundaries', 'theory', 'results']) get(id).textContent = '';
         get('plan-results').textContent = '';
+        get('plan-output').hidden = true;
         get('recipe').hidden = true;
     }
 
@@ -205,7 +208,7 @@
             `初始基准价：${fmt(s.price)} 元`,
             `股价每涨 ${pct(s.up)}，卖出 ${fmt(s.sell)} 股`,
             `股价每跌 ${pct(s.down)}，买入 ${fmt(s.buy)} 股`,
-            `最小底仓：${fmt(s.minHolding)} 股；最大持仓：${fmt(s.maxHolding)} 股`,
+            `最小底仓：${fmt(s.minHolding)} 股；最大持仓：${Number.isFinite(s.maxHolding) ? fmt(s.maxHolding) + ' 股' : '不限制'}`,
             `规划可用资金：${fmt(s.cash)} 元；目标持仓：${fmt(number('target'))} 股`
         ].join('\n');
     }
@@ -215,12 +218,13 @@
             get('status').textContent = '未找到同时满足费用、委托单位和仓位约束的候选网格。';
             return;
         }
-        const names = { dense: direction === 'balanced' ? '密集 · 收益优先' : '密集 · 目标优先', medium: '适中 · 边界优先', wide: '宽距 · 低换手优先' };
+        const names = { dense: '激进 · 窄网格', medium: '稳健 · 边界优先', wide: '宽距 · 低换手' };
+        get('plan-output').hidden = false;
         const fewer = result.finalists.length < 3 ? ' 当前可行间距不足三个密度区间。' : '';
         get('plan-results').innerHTML = `<p class="gs-muted">比较了 ${result.tested} 套候选参数；使用独立的 256 条路径复核 ${result.validated} 套。${fewer}</p><div class="gs-candidates">${result.finalists.map((candidate, index) => {
             const s = candidate.settings;
             const stats = candidate.stats;
-            return `<button type="button" data-candidate="${index}" aria-pressed="false"><span>${names[candidate.profile]}</span><strong>${pct(stats.success)} 达成率</strong><small>跌 ${pct(s.down)} 买 ${fmt(s.buy)} 股<br>涨 ${pct(s.up)} 卖 ${fmt(s.sell)} 股</small><small>资金或仓位受限 ${pct(stats.blocked)}<br>日均 ${fmt(stats.trades / s.days)} 次成交<br>配对净收益 ${signed(stats.pairProfit)} 元</small></button>`;
+            return `<button type="button" data-candidate="${index}" aria-pressed="false"><span>${names[candidate.profile]}</span><strong>${pct(stats.success)} 达成率</strong><small>跌 ${pct(s.down)} 买 ${fmt(s.buy)} 股<br>涨 ${pct(s.up)} 卖 ${fmt(s.sell)} 股</small><small>资金或仓位受限 ${pct(stats.blocked)}<br>理论 / 模拟日均成交 ${fmt(model.theory(s).daily)} / ${fmt(stats.trades / s.days)} 次<br>配对净收益 ${signed(stats.pairProfit)} 元<br>总盈亏 ${signed(stats.profit)} 元</small></button>`;
         }).join('')}</div>`;
         root.querySelectorAll('[data-candidate]').forEach((button, index) => button.addEventListener('click', () => selectPlan(result.finalists[index], index)));
         selectPlan(result.finalists[0], 0);
@@ -247,9 +251,11 @@
     function chooseMode(next) {
         if (next === mode) return;
         mode = next;
+        root.dataset.mode = mode;
         get('manual').hidden = mode === 'plan';
         get('planning').hidden = mode !== 'plan';
-        get('plan-output').hidden = mode !== 'plan';
+        get('plan-output').hidden = true;
+        get('plan').hidden = mode !== 'plan';
         root.querySelectorAll('[data-grid-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.gridMode === mode)));
         if (mode === 'plan') chooseDirection(direction);
         else refresh();
@@ -259,12 +265,14 @@
         direction = next;
         root.querySelectorAll('[data-direction]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.direction === direction)));
         const s = settings();
-        get('target').value = direction === 'build' ? Math.round((s.holding + s.maxHolding) / 2)
+        const suggestedMax = Number.isFinite(s.maxHolding) ? s.maxHolding : s.holding + Math.floor(s.cash / s.price / s.lot) * s.lot;
+        get('target').value = direction === 'build' ? Math.round((s.holding + suggestedMax) / 2)
             : direction === 'reduce' ? Math.round((s.holding + s.minHolding) / 2) : s.holding;
         refresh();
     }
 
     root.addEventListener('input', event => {
+        if (event.target.id === 'gs-code') return;
         if (mode === 'plan' && event.target.id === 'gs-holding' && direction === 'balanced') get('target').value = number('holding');
         refresh();
     });
